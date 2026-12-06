@@ -1,0 +1,44 @@
+Step 1: Check Docker installation
+docker --version
+docker images
+
+Step 2: Download an Nginx image
+docker pull nginx
+
+Step 3: Create and run a container
+docker run -d --name v-container -p 8087:80 nginx
+
+Step 4: Verify the container
+docker ps
+
+Open browser:
+
+http://localhost:8087
+
+You should see the Nginx welcome page.
+Step 5: Stop the container
+docker stop v-container
+
+Step 6: Restart the container
+docker start v-container
+
+Verify:
+docker ps
+
+Step 7: View all containers
+docker ps -a
+
+This displays running as well as stopped containers.
+Step 8: Remove the container
+docker stop v-container
+docker rm v-container
+
+Step 9: Verify image
+docker images
+
+The Nginx image should still be present.
+
+If the practical requires removing the image too, run:
+docker rmi nginx
+
+Only do this after removing containers that use the image

@@ -1,0 +1,66 @@
+Step 1: Create a Git repository
+mkdir GitBranchPractical
+cd GitBranchPractical
+git init
+
+Configure Git:
+git config --global user.name "Chaitanya Deshmukh"
+git config --global user.email "your-email@example.com"
+
+Step 2: Create a file and make the first commit
+echo Hello Main > file.txt
+git add .
+git commit -m "Initial commit"
+
+Step 3: Create a feature branch
+git branch feature
+git checkout feature
+
+Modify the file:
+echo Hello Feature > file.txt
+git add .
+git commit -m "Feature branch changes"
+
+Step 4: Create changes in the main branch
+Switch to main:
+git checkout master
+
+If your initial branch is named main instead, use:
+git checkout main
+
+Modify the same file:
+echo Hello Main Updated > file.txt
+git add .
+git commit -m "Main branch changes"
+
+Step 5: Merge feature branch
+git merge feature
+
+Merge conflict expected
+Because both branches modified the same line, Git should report a merge conflict.
+Step 6: Resolve the conflict
+Open the file:
+notepad file.txt
+
+You may see:
+<<<<<<< HEAD
+Hello Main Updated
+=======
+Hello Feature
+>>>>>>> feature
+
+Replace everything with:
+Hello Main Updated
+Hello Feature
+
+Save and close.
+Step 7: Complete the merge
+git add file.txt
+git commit -m "Resolved merge conflict"
+
+Step 8: Verify
+git branch
+git log --oneline
+git status
+
+You should see both branches and a clean working tree.

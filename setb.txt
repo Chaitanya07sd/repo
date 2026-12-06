@@ -1,0 +1,35 @@
+1. Check Docker installation
+docker --version
+
+
+2. Download an Nginx image
+docker pull nginx
+
+
+3. Create and run a container
+docker run -d --name mycontainer nginx
+
+
+4. List running containers
+docker ps
+
+
+5. Stop the container
+docker stop mycontainer
+
+
+6. Start the existing container
+docker start mycontainer
+
+
+7. Remove the container
+docker stop mycontainer
+docker rm mycontainer
+
+
+8. List Docker images
+docker images
+
+
+9. Remove the Nginx image
+docker rmi nginx
