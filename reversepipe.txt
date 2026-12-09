@@ -1,0 +1,64 @@
+1. Create the file
+nano pipe_reverse.c
+
+2. C program
+#include <stdio.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+    char str[100];
+    char buffer[100];
+    int i, len;
+
+    pipe(fd);
+
+    int pid = fork();
+
+    if(pid > 0)
+    {
+        close(fd[0]);
+
+        printf("Enter a string: ");
+        fgets(str, sizeof(str), stdin);
+
+        write(fd[1], str, strlen(str) + 1);
+
+        close(fd[1]);
+
+        wait(NULL);
+    }
+    else if(pid == 0)
+    {
+        close(fd[1]);
+
+        read(fd[0], buffer, sizeof(buffer));
+
+        len = strlen(buffer);
+
+        printf("Reversed string: ");
+
+        for(i = len - 1; i >= 0; i--)
+        {
+            if(buffer[i] != '\n')
+                printf("%c", buffer[i]);
+        }
+
+        printf("\n");
+
+        close(fd[0]);
+    }
+    else
+    {
+        printf("Fork failed!\n");
+    }
+
+    return 0;
+}
+
+3. Compile and run
+gcc pipe_reverse.c -o pipe_reverse
+./pipe_reverse

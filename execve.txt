@@ -1,0 +1,53 @@
+1. Create the program to be executed
+nano hello.c
+
+#include <stdio.h>
+
+int main()
+{
+    printf("Hello! This program is executed using execve().\n");
+    return 0;
+}
+
+Compile it:
+gcc hello.c -o hello
+
+2. Create the main program
+nano main.c
+
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int pid = fork();
+
+    if(pid == 0)
+    {
+        printf("Child process is executing another program.\n");
+
+        char *args[] = {"./hello", NULL};
+
+        char *env[] = {NULL};
+
+        execve("./hello", args, env);
+
+        printf("Execve failed!\n");
+    }
+    else if(pid > 0)
+    {
+        wait(NULL);
+        printf("Parent process completed.\n");
+    }
+    else
+    {
+        printf("Fork failed!\n");
+    }
+
+    return 0;
+}
+
+3. Compile and run
+gcc main.c -o main
+./main

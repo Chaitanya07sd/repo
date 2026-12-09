@@ -1,0 +1,58 @@
+1. Create the file
+nano reader_writer.c
+
+2. C program
+#include <stdio.h>
+#include <pthread.h>
+#include <semaphore.h>
+
+int data = 0;
+
+sem_t empty, full;
+
+void* writer(void* arg)
+{
+    sem_wait(&empty);
+
+    data = 100;
+
+    printf("Writer: Data written = %d\n", data);
+
+    sem_post(&full);
+
+    return NULL;
+}
+
+void* reader(void* arg)
+{
+    sem_wait(&full);
+
+    printf("Reader: Data received = %d\n", data);
+
+    sem_post(&empty);
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t t1, t2;
+
+    sem_init(&empty, 0, 1);
+    sem_init(&full, 0, 0);
+
+    pthread_create(&t1, NULL, writer, NULL);
+    pthread_create(&t2, NULL, reader, NULL);
+
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+
+    sem_destroy(&empty);
+    sem_destroy(&full);
+
+    return 0;
+}
+
+3. Compile and run
+gcc reader_writer.c -o reader_writer -pthread
+./reader_writer

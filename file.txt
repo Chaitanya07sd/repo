@@ -1,0 +1,75 @@
+1. Create the file
+nano fileoperations.sh
+
+2. Shell script
+
+#!/bin/bash
+
+while true
+do
+    echo ""
+    echo "----- FILE OPERATIONS -----"
+    echo "1. Create"
+    echo "2. Display"
+    echo "3. Append"
+    echo "4. Delete"
+    echo "5. Exit"
+
+    echo "Enter your choice:"
+    read ch
+
+    case $ch in
+        1)
+            echo "Enter filename:"
+            read file
+            touch "$file"
+            echo "File created successfully!"
+            ;;
+
+        2)
+            echo "Enter filename:"
+            read file
+            if [ -f "$file" ]
+            then
+                cat "$file"
+            else
+                echo "File does not exist!"
+            fi
+            ;;
+
+        3)
+            echo "Enter filename:"
+            read file
+            echo "Enter text to append:"
+            read data
+            echo "$data" >> "$file"
+            echo "Data appended successfully!"
+            ;;
+
+        4)
+            echo "Enter filename:"
+            read file
+            if [ -f "$file" ]
+            then
+                rm "$file"
+                echo "File deleted successfully!"
+            else
+                echo "File does not exist!"
+            fi
+            ;;
+
+        5)
+            echo "Exiting..."
+            break
+            ;;
+
+        *)
+            echo "Invalid choice!"
+            ;;
+    esac
+done
+
+3. Save and execute
+Save using Ctrl + O → Enter → Ctrl + X.
+chmod +x fileoperations.sh
+./fileoperations.sh
