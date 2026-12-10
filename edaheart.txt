@@ -1,0 +1,32 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+df = pd.read_csv("heart.csv")
+
+print(df.head())
+
+print("Shape:", df.shape)
+
+print("Missing Values:")
+print(df.isnull().sum())
+
+print("Data Types:")
+print(df.dtypes)
+
+print("Zero Values:")
+print((df == 0).sum())
+
+print("Mean Age:", df["Age"].mean())
+
+new_df = df[["Age", "Sex", "ChestPain", "RestBP", "Chol"]]
+print("Selected Columns:")
+print(new_df.head())
+
+X_train, X_test = train_test_split(
+    new_df,
+    test_size=0.25,
+    random_state=42
+)
+
+print("Training Shape:", X_train.shape)
+print("Testing Shape:", X_test.shape)

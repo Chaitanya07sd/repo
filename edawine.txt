@@ -1,0 +1,42 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("winequality-red.csv", sep=";")
+
+print("Shape:", df.shape)
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+print("\nDuplicate Records:", df.duplicated().sum())
+
+print("\nData Types:")
+print(df.dtypes)
+
+print("\nMean:")
+print(df.mean())
+
+print("\nMedian:")
+print(df.median())
+
+print("\nStandard Deviation:")
+print(df.std())
+
+df.hist(figsize=(12, 10))
+plt.tight_layout()
+plt.show()
+
+for col in df.columns:
+    sns.boxplot(x=df[col])
+    plt.title("Boxplot of " + col)
+    plt.show()
+
+sns.scatterplot(x="alcohol", y="quality", data=df)
+plt.title("Alcohol vs Wine Quality")
+plt.show()
+
+plt.figure(figsize=(10, 8))
+sns.heatmap(df.corr(), annot=True, cmap="coolwarm")
+plt.title("Correlation Heatmap")
+plt.show()
