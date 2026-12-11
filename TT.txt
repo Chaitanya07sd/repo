@@ -1,0 +1,426 @@
+MLDL: All 12 Practical Codes
+
+Practical 01 - Heart Dataset EDA
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+df = pd.read_csv("Heart.csv")
+
+print("Shape:", df.shape)
+print("Missing values:\n", df.isnull().sum())
+print("Data types:\n", df.dtypes)
+print("Zero values:\n", (df == 0).sum())
+print("Mean Age:", df["Age"].mean())
+
+df = df[["Age", "Sex", "ChestPain", "RestBP", "Chol"]]
+print(df.head())
+
+train, test = train_test_split(df, test_size=0.25, random_state=42)
+
+print("Training:", train.shape)
+print("Testing:", test.shape)
+
+
+Practical 02 - Housing Dataset EDA
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("House Price_dataset.csv")
+df = df.drop(columns=["Unnamed: 0"], errors="ignore")
+
+df.hist(figsize=(10, 8))
+plt.tight_layout()
+plt.show()
+
+df.plot(kind="box", subplots=True, figsize=(12, 5))
+plt.tight_layout()
+plt.show()
+
+
+Practical 03 - House Price Prediction using Linear Regression
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+df = pd.read_csv("House Price_dataset.csv")
+print(df.isnull().sum())
+
+df = df.dropna()
+
+plt.scatter(df["size"], df["price"])
+plt.xlabel("Size")
+plt.ylabel("Price")
+plt.show()
+
+X = df[["beds", "baths", "size", "zip_code"]]
+y = df["price"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+yp = model.predict(X_test)
+
+print("MSE:", mean_squared_error(y_test, yp))
+print("MAE:", mean_absolute_error(y_test, yp))
+print("R2:", r2_score(y_test, yp))
+
+plt.scatter(y_test, yp)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.show()
+
+
+Practical 04 - Graduate Admission Prediction
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+df = pd.read_csv("Admission_Predict.csv")
+df.columns = df.columns.str.strip()
+
+print(df.isnull().sum())
+print("Duplicates:", df.duplicated().sum())
+
+df = df.drop(columns=["Serial No."], errors="ignore")
+df = df.dropna().drop_duplicates()
+
+X = df.drop(columns=["Chance of Admit"])
+y = df["Chance of Admit"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+yp = model.predict(X_test)
+
+print("MSE:", mean_squared_error(y_test, yp))
+print("MAE:", mean_absolute_error(y_test, yp))
+print("R2:", r2_score(y_test, yp))
+
+plt.scatter(y_test, yp)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.show()
+
+
+Practical 05 - K-Means and Hierarchical Clustering
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans, AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage
+from sklearn.preprocessing import StandardScaler
+
+df = pd.read_csv("Mall_Customers.csv").dropna()
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
+xs = StandardScaler().fit_transform(X)
+
+# Elbow Method
+wcss = []
+for i in range(1, 11):
+    model = KMeans(n_clusters=i, random_state=42, n_init=10)
+    model.fit(xs)
+    wcss.append(model.inertia_)
+plt.plot(range(1, 11), wcss, marker="o")
+plt.show()
+
+# K-Means
+km = KMeans(n_clusters=5, random_state=42, n_init=10)
+df["KMeans"] = km.fit_predict(xs)
+plt.scatter(X.iloc[:, 0], X.iloc[:, 1], c=df["KMeans"])
+plt.title("K-Means")
+plt.show()
+
+# Dendrogram
+dendrogram(linkage(xs, method="ward"))
+plt.show()
+
+# Hierarchical Clustering
+hc = AgglomerativeClustering(n_clusters=5)
+df["HC"] = hc.fit_predict(xs)
+plt.scatter(X.iloc[:, 0], X.iloc[:, 1], c=df["HC"])
+plt.title("Hierarchical Clustering")
+plt.show()
+
+print(df.groupby("KMeans")[list(X.columns)].mean())
+print(df.groupby("HC")[list(X.columns)].mean())
+
+
+Practical 06 - K-Nearest Neighbors (Diabetes Prediction)
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score
+
+df = pd.read_csv("diabetes.csv")
+
+X = df.drop(columns=["Outcome"])
+y = df["Outcome"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+yp = model.predict(X_test)
+
+print("Confusion Matrix:\n", confusion_matrix(y_test, yp))
+print("Accuracy:", accuracy_score(y_test, yp))
+print("Error Rate:", 1 - accuracy_score(y_test, yp))
+print("Precision:", precision_score(y_test, yp))
+print("Recall:", recall_score(y_test, yp))
+
+
+Practical 07 - Bank Customer Churn using ANN
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Input
+
+df = pd.read_csv("Churn_Modelling.csv")
+df = df.drop(columns=["RowNumber", "CustomerId", "Surname"])
+df = pd.get_dummies(df, drop_first=True, dtype=int)
+
+X = df.drop(columns=["Exited"])
+y = df["Exited"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+model = Sequential([
+    Input(shape=(X_train.shape[1],)),
+    Dense(16, activation="relu"),
+    Dense(8, activation="relu"),
+    Dense(1, activation="sigmoid")
+])
+model.compile(optimizer="adam", loss="binary_crossentropy",
+              metrics=["accuracy"])
+h = model.fit(X_train, y_train, epochs=20,
+              batch_size=32, validation_split=0.2)
+
+yp = (model.predict(X_test).ravel() > 0.5).astype(int)
+print("Accuracy:", accuracy_score(y_test, yp))
+print(confusion_matrix(y_test, yp))
+
+plt.plot(h.history["accuracy"], label="Training")
+plt.plot(h.history["val_accuracy"], label="Validation")
+plt.legend()
+plt.title("Accuracy")
+plt.show()
+
+plt.plot(h.history["loss"], label="Training")
+plt.plot(h.history["val_loss"], label="Validation")
+plt.legend()
+plt.title("Loss")
+plt.show()
+
+
+Practical 08 - Titanic Dataset EDA
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("titanic_dataset.csv")
+
+print("Shape:", df.shape)
+print(df.isnull().sum())
+print(df.dtypes)
+print("Duplicates:", df.duplicated().sum())
+print("Average Age:", df["Age"].mean())
+print("Average Fare:", df["Fare"].mean())
+print(df["Sex"].value_counts())
+
+data = df[["Pclass", "Sex", "Age", "Fare", "Survived"]].copy()
+data["Age"] = data["Age"].fillna(data["Age"].mean())
+data["Fare"] = data["Fare"].fillna(data["Fare"].median())
+data = data.dropna()
+print(data.head())
+
+data.hist(figsize=(10, 8))
+plt.tight_layout()
+plt.show()
+
+data.plot(kind="box", subplots=True, figsize=(12, 5))
+plt.tight_layout()
+plt.show()
+
+data["Survived"].value_counts().plot(kind="bar")
+plt.title("Survival Distribution")
+plt.show()
+
+
+Practical 09 - Wine Quality Dataset EDA
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("winequality-red.csv", sep=None, engine="python")
+
+print("Shape:", df.shape)
+print(df.isnull().sum())
+print("Duplicates:", df.duplicated().sum())
+print(df.dtypes)
+print(df.agg(["mean", "median", "std"]))
+
+df.hist(figsize=(12, 10))
+plt.tight_layout()
+plt.show()
+
+df.plot(kind="box", subplots=True,
+        layout=(3, 4), figsize=(12, 8))
+plt.tight_layout()
+plt.show()
+
+plt.scatter(df["alcohol"], df["quality"])
+plt.xlabel("Alcohol")
+plt.ylabel("Quality")
+plt.show()
+
+plt.figure(figsize=(12, 8))
+sns.heatmap(df.corr(), annot=True, fmt=".2f")
+plt.show()
+
+
+Practical 10 - Car Price Prediction using Linear Regression
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+df = pd.read_csv("CarPrice_Dataset.csv")
+
+print(df.isnull().sum())
+print(df.select_dtypes(include="number").columns)
+print(df.select_dtypes(exclude="number").columns)
+
+df = df.dropna()
+df = df.drop(columns=["car_ID", "CarName"], errors="ignore")
+df = pd.get_dummies(df, drop_first=True, dtype=int)
+
+X = df.drop(columns=["price"])
+y = df["price"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+yp = model.predict(X_test)
+
+print("MSE:", mean_squared_error(y_test, yp))
+print("MAE:", mean_absolute_error(y_test, yp))
+print("R2:", r2_score(y_test, yp))
+
+plt.scatter(y_test, yp)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.show()
+
+
+Practical 11 - Temperature Prediction using Linear Regression
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+df = pd.read_csv("temperatures_Dataset.csv")
+df.columns = df.columns.str.strip().str.upper()
+print(df.isnull().sum())
+
+months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+          "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+df = df[months + ["ANNUAL"]].apply(pd.to_numeric, errors="coerce")
+df = df.dropna()
+
+df.hist(figsize=(12, 10))
+plt.tight_layout()
+plt.show()
+
+df.plot(kind="box", figsize=(12, 5))
+plt.show()
+
+X = df[months]
+y = df["ANNUAL"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+yp = model.predict(X_test)
+
+print("MSE:", mean_squared_error(y_test, yp))
+print("MAE:", mean_absolute_error(y_test, yp))
+print("R2:", r2_score(y_test, yp))
+
+plt.scatter(y_test, yp)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.show()
+
+
+Practical 12 - Iris Classification using Decision Tree
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import confusion_matrix, accuracy_score
+from sklearn.metrics import precision_score, recall_score, f1_score
+
+df = pd.read_csv("iris.csv", header=None)
+
+# Remove ID column if present
+if df.shape[1] == 6:
+    df = df.iloc[:, 1:]
+
+df.columns = ["Sepal Length", "Sepal Width",
+              "Petal Length", "Petal Width", "Species"]
+
+for col in df.columns[:-1]:
+    df[col] = pd.to_numeric(df[col], errors="coerce")
+
+print(df.isnull().sum())
+df = df.dropna()
+
+X = df.iloc[:, :-1]
+y = df["Species"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+
+model = DecisionTreeClassifier(random_state=42)
+model.fit(X_train, y_train)
+yp = model.predict(X_test)
+
+print("Confusion Matrix:\n", confusion_matrix(y_test, yp))
+print("Accuracy:", accuracy_score(y_test, yp))
+print("Precision:", precision_score(y_test, yp, average="weighted"))
+print("Recall:", recall_score(y_test, yp, average="weighted"))
+print("F1 Score:", f1_score(y_test, yp, average="weighted"))
+
+plt.figure(figsize=(15, 8))
+plot_tree(model, filled=True, feature_names=list(X.columns),
+          class_names=list(model.classes_))
+plt.show()
+MLDL  /  PRACTICAL CODE COMPILATION
+
+MLDL  |  
+
